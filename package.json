@@ -1,0 +1,16 @@
+{
+  "name": "todo-list-app-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cypress:install": "npx cypress install",
+    "cypress:run": "npx cypress run --spec 'cypress/e2e/add_task.cy.js' --browser chromium",
+  "playwright:install": "npx playwright install chromium",
+  "playwright:run": "npx playwright test --config=playwright.config.js",
+    "cypress:open": "npx cypress open"
+  },
+  "devDependencies": {
+    "cypress": "^12.17.1",
+    "@playwright/test": "^1.40.0"
+  }
+}

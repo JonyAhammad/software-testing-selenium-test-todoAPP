@@ -1,0 +1,50 @@
+name: Playwright Node tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  playwright-node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install and run Playwright Node test
+        id: pw_run
+        run: |
+          set -e
+          cd todo-list-app
+          npm ci
+          npx playwright install chromium
+          mkdir -p test-results || true
+          # Run with explicit reporters: list, html (writes playwright-report/), and junit (writes XML to stdout which we redirect)
+          if npx playwright test --reporter=list --reporter=html --reporter=junit > test-results/playwright-junit.xml; then
+            echo "failed=false" >> $GITHUB_OUTPUT
+          else
+            echo "failed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate Playwright HTML report (if present)
+        run: |
+          # Ensure we run from repo root and attempt to generate/show the Playwright HTML report
+          cd todo-list-app
+          # If Playwright produced an HTML report, this will create the folder/artifacts so the upload step can pick it up
+          npx playwright show-report || echo "No Playwright HTML report found"
+
+      - name: Upload Artifacts on failure
+        if: steps.pw_run.outputs.failed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-node-artifacts
+          path: |
+            todo-list-app/Artifacts/
+            todo-list-app/test-results/
+            todo-list-app/playwright-report/
