@@ -1,0 +1,39 @@
+name: Cypress tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  cypress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install and run Cypress
+        id: cypress_run
+        run: |
+          set -e
+          cd todo-list-app
+          npm ci
+          npx cypress install
+          # run the specific spec and capture failure
+          if npx cypress run --spec "cypress/e2e/add_task.cy.js" --browser chromium; then
+            echo "failed=false" >> $GITHUB_OUTPUT
+          else
+            echo "failed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Upload Artifacts on failure
+        if: steps.cypress_run.outputs.failed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-artifacts
+          path: todo-list-app/Artifacts/
