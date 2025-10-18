@@ -53,3 +53,6 @@ CI
 Notes
 
 - The test locates elements by `id` and by the `onclick` attribute used by the app's buttons. If you change the markup, update the selectors accordingly.
+- playwright test report
+
+- http://localhost:9323/#?
